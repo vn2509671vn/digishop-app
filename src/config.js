@@ -5,7 +5,8 @@ const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   apiKey: process.env.DIGISHOP_API_KEY || '',
   sessionSecret: process.env.SESSION_SECRET || '',
-  baseUrl: 'https://shop-ctv.vnpt.vn/api/web/index.php/',
+  baseUrl: process.env.DIGISHOP_BASE_URL ||
+    'https://shop-ctv.vnpt.vn/api/web/index.php/',
 };
 
 if (!config.apiKey) {

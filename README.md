@@ -50,18 +50,40 @@ npm start              # http://localhost:3000
    đăng nhập thử.
 
 Lưu ý gói free của Render: dịch vụ ngủ khi không có traffic (lần mở
-đầu chờ khoảng 30–60 giây). Session lưu trong bộ nhớ của 1 instance
-nên phù hợp gói free; nếu chạy nhiều instance cần chuyển session sang
-Redis.
+đầu chờ khoảng 30–60 giây). Từ bản 1.1, session nằm trong cookie đã
+mã hóa nên trang ngủ dậy không phải đăng nhập lại, và trang tự ping
+giữ thức trong giờ làm việc (xem mục dưới).
+
+## Bản 1.1: hết cảnh đăng nhập lại khi Render ngủ
+
+- **Session trong cookie mã hóa AES-256-GCM** (`src/session.js`):
+  thay cho bộ nhớ server. Render free ngủ rồi thức dậy, phiên đăng
+  nhập vẫn còn (tối đa 8 giờ, tự gia hạn khi đang dùng). Cookie
+  httpOnly và mã hóa bằng khóa suy ra từ `SESSION_SECRET` nên token
+  DigiShop không đọc/sửa được từ trình duyệt.
+- **Keep-alive trong giờ làm việc** (`src/keepAlive.js`): cứ 10 phút
+  tự gọi `/healthz` qua `RENDER_EXTERNAL_URL` trong 7h–22h giờ Việt
+  Nam (~465 giờ/tháng, trong quỹ 750 giờ free) nên trang gần như
+  không ngủ giữa giờ làm. Ngoài giờ đó trang ngủ bình thường.
+  Tắt bằng `KEEP_ALIVE=0`; đổi giờ bằng `KEEP_ALIVE_FROM_HOUR` /
+  `KEEP_ALIVE_TO_HOUR`.
+- **Token DigiShop hết hạn**: API trả 401 rõ ràng và trang đưa về
+  màn hình đăng nhập thay vì báo lỗi chung chung.
+
+Nâng cấp từ 1.0: đẩy code mới lên GitHub, Render tự deploy lại.
+`SESSION_SECRET` cũ giữ nguyên nên không cần cấu hình lại; mọi người
+đăng nhập lại một lần sau khi nâng cấp.
 
 ## Biến môi trường
 
 | Biến | Bắt buộc | Mô tả |
 |---|---|---|
 | `DIGISHOP_API_KEY` | Có | Khóa x-api-key của ứng dụng DigiShop |
-| `SESSION_SECRET` | Có (production) | Chuỗi bí mật ký session |
+| `SESSION_SECRET` | Có (production) | Chuỗi bí mật mã hóa session cookie |
 | `PORT` | Không | Render tự cấp; mặc định 3000 |
 | `NODE_ENV` | Không | `production` khi deploy |
+| `KEEP_ALIVE` | Không | `1` bật tự ping giữ thức (mặc định bật khi có `RENDER_EXTERNAL_URL`), `0` tắt |
+| `KEEP_ALIVE_FROM_HOUR` / `KEEP_ALIVE_TO_HOUR` | Không | Khung giờ ping theo giờ VN, mặc định 7 và 22 |
 
 ## Ghi chú kỹ thuật
 

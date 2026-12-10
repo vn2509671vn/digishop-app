@@ -57,6 +57,7 @@ function render() {
     <tr data-id="${esc(it.id)}">
       <td>${esc(it.id)}</td>
       <td>${esc(it.so_dt_sim)}</td>
+      <td>${esc(it.serial)}</td>
       <td>${esc(it.customer_name)}</td>
       <td>${esc(it.phone_number)}</td>
       <td>${esc(it.product_name)}</td>

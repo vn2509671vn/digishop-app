@@ -13,3 +13,7 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      # Tự ping /healthz mỗi 10 phút trong 7h-22h (giờ VN) để trang
+      # free không ngủ giữa giờ làm việc. Đặt "0" để tắt.
+      - key: KEEP_ALIVE
+        value: "1"

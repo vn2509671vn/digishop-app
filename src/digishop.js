@@ -1,6 +1,7 @@
 'use strict';
 
 const https = require('https');
+const http = require('http');
 const config = require('./config');
 
 // Server DigiShop dùng tham số DH yếu (lỗi DH_KEY_TOO_SMALL với TLS mặc
@@ -58,7 +59,8 @@ function isOk(resp) {
 
 function rawPost(url, headers, payload) {
   return new Promise((resolve, reject) => {
-    const req = https.request(url, {
+    const lib = url.protocol === 'http:' ? http : https;
+    const req = lib.request(url, {
       method: 'POST',
       headers,
       ciphers: TLS_CIPHERS,
@@ -106,13 +108,27 @@ async function call(path, { params, body, token } = {}) {
   let lastErr;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const { text } = await rawPost(url, headers, payload);
+      const { status, text } = await rawPost(url, headers, payload);
+      if (status === 401) {
+        throw new UpstreamError(
+          'Phiên đăng nhập DigiShop đã hết hạn, vui lòng đăng nhập lại',
+          401);
+      }
+      let parsed;
       try {
-        return JSON.parse(text);
+        parsed = JSON.parse(text);
       } catch {
         throw new UpstreamError(
           'Hệ thống DigiShop trả về dữ liệu không hợp lệ', 502);
       }
+      // Token hết hạn đôi khi được trả bằng errorMessage thay vì HTTP 401.
+      if (token && !isOk(parsed) &&
+          /token|hết hạn|đăng nhập lại/i.test(errorMessageOf(parsed, ''))) {
+        throw new UpstreamError(
+          'Phiên đăng nhập DigiShop đã hết hạn, vui lòng đăng nhập lại',
+          401);
+      }
+      return parsed;
     } catch (err) {
       if (err instanceof UpstreamError) throw err;
       lastErr = err;

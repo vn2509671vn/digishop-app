@@ -5,7 +5,7 @@ const ExcelJS = require('exceljs');
 const COLUMN_MAP = [
   ['phan_loai', 'Phân loại'],
   ['id', 'Mã đơn'],
-  ['so_dt_sim', 'Số SIM'],
+  ['so_dt_sim', 'SĐT'],
   ['customer_name', 'Khách hàng'],
   ['phone_number', 'SĐT khách'],
   ['product_name', 'Sản phẩm/gói'],
