@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: digishop-sim-web
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DIGISHOP_API_KEY
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
