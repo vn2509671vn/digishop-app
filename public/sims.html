@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danh sách SIM — DigiShop</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Danh sách SIM DigiShop</div>
+  <div class="userbox">
+    <span id="who"></span>
+    <button id="logout-btn" class="secondary">Đăng xuất</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="toolbar">
+    <div class="field">
+      <label for="from">Từ ngày</label>
+      <input id="from" type="date">
+    </div>
+    <div class="field">
+      <label for="to">Đến ngày</label>
+      <input id="to" type="date">
+    </div>
+    <div class="field">
+      <label for="type">Loại đơn</label>
+      <select id="type">
+        <option value="all" selected>Tất cả</option>
+        <option value="2">SIM số thường</option>
+        <option value="3">Full-flow (batch)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Trạng thái</label>
+      <select id="status">
+        <option value="all" selected>Tất cả</option>
+        <option value="Đã đăng ký">Đã đăng ký</option>
+        <option value="Đang chờ đăng ký">Đang chờ đăng ký</option>
+        <option value="Đã hủy / thất bại">Đã hủy / thất bại</option>
+      </select>
+    </div>
+    <div class="field grow">
+      <label for="q">Tìm kiếm</label>
+      <input id="q" type="search" placeholder="Số SIM, mã đơn, SĐT, tên khách...">
+    </div>
+    <div class="field actions">
+      <button id="search-btn">Tìm kiếm</button>
+      <button id="export-btn" class="secondary">Export Excel</button>
+    </div>
+  </section>
+
+  <section class="cards">
+    <div class="card"><div class="num" id="c-total">–</div><div>Tổng đơn</div></div>
+    <div class="card ok"><div class="num" id="c-registered">–</div><div>Đã đăng ký</div></div>
+    <div class="card warn"><div class="num" id="c-pending">–</div><div>Đang chờ đăng ký</div></div>
+    <div class="card bad"><div class="num" id="c-cancelled">–</div><div>Đã hủy / thất bại</div></div>
+  </section>
+
+  <p id="msg" class="msg" role="alert"></p>
+  <p id="loading" class="muted" hidden>Đang tải dữ liệu từ DigiShop...</p>
+
+  <div class="table-wrap">
+    <table id="sim-table">
+      <thead>
+        <tr>
+          <th>Mã đơn</th><th>Số SIM</th><th>Khách hàng</th><th>SĐT khách</th>
+          <th>Sản phẩm/gói</th><th id="th-created" class="sortable">Ngày tạo ↕</th>
+          <th id="th-active" class="sortable">Ngày kích hoạt ↕</th>
+          <th>Trạng thái</th><th>Giá trị đơn</th><th>Hoa hồng</th><th>Ref code</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <p id="empty" class="muted" hidden>Không có đơn SIM nào trong khoảng ngày đã chọn.</p>
+  </div>
+
+  <div class="pager">
+    <button id="prev-btn" class="secondary">Trang trước</button>
+    <span id="page-info"></span>
+    <button id="next-btn" class="secondary">Trang sau</button>
+  </div>
+</main>
+
+<div id="detail-modal" class="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="detail-title">Chi tiết đơn</h2>
+      <button id="detail-close" class="secondary">Đóng</button>
+    </div>
+    <table class="kv"><tbody id="detail-body"></tbody></table>
+  </div>
+</div>
+
+<script src="/js/sims.js"></script>
+</body>
+</html>
