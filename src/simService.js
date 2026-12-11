@@ -43,7 +43,8 @@ async function enrichOrder(token, item) {
   for (const t of typesToTry) {
     try {
       simDet = await dg.simDetail(token, item.id, t);
-    } catch {
+    } catch (err) {
+      if (err && err.status === 401) throw err;
       simDet = null;
     }
     if (simDet && Object.keys(simDet).length > 2) break;
@@ -62,7 +63,8 @@ async function enrichOrder(token, item) {
         merged.cancellation_reason = od.cancellation_reason;
       }
     }
-  } catch {
+  } catch (err) {
+    if (err && err.status === 401) throw err;
     // giữ dữ liệu danh sách khi chi tiết lỗi
   }
   merged.id = item.id;

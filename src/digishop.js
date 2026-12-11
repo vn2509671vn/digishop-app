@@ -121,12 +121,25 @@ async function call(path, { params, body, token } = {}) {
         throw new UpstreamError(
           'Hệ thống DigiShop trả về dữ liệu không hợp lệ', 502);
       }
-      // Token hết hạn đôi khi được trả bằng errorMessage thay vì HTTP 401.
-      if (token && !isOk(parsed) &&
-          /token|hết hạn|đăng nhập lại/i.test(errorMessageOf(parsed, ''))) {
-        throw new UpstreamError(
-          'Phiên đăng nhập DigiShop đã hết hạn, vui lòng đăng nhập lại',
-          401);
+      // Token hết hạn/không hợp lệ: DigiShop trả HTTP 200 kèm envelope
+      // statusCode 401, errorName "Unauthorized", message tiếng Anh
+      // "Your request was made with invalid credentials." (đã kiểm
+      // chứng thật). Phải nhận diện cả dạng này để đưa người dùng về
+      // màn hình đăng nhập thay vì hiện nguyên văn lỗi tiếng Anh.
+      if (token && !isOk(parsed)) {
+        const msg = errorMessageOf(parsed, '');
+        if (/thiếu api key/i.test(msg)) {
+          throw new UpstreamError(
+            'Máy chủ chưa cấu hình đúng khóa API DigiShop', 502);
+        }
+        if (parsed.statusCode === 401 ||
+            parsed.errorName === 'Unauthorized' ||
+            /invalid credentials|unauthorized|token|hết hạn|đăng nhập lại/i
+              .test(msg)) {
+          throw new UpstreamError(
+            'Phiên đăng nhập DigiShop đã hết hạn, vui lòng đăng nhập lại',
+            401);
+        }
       }
       return parsed;
     } catch (err) {
@@ -177,7 +190,10 @@ async function getDetail(token) {
     const d = resp.data || {};
     const item = d.item && typeof d.item === 'object' ? d.item : d;
     return item;
-  } catch {
+  } catch (err) {
+    // Token hết hạn phải nổi lên để tầng trên hủy session và đưa về
+    // đăng nhập; lỗi mạng tạm thời thì bỏ qua (trả null).
+    if (err && err.status === 401) throw err;
     return null;
   }
 }

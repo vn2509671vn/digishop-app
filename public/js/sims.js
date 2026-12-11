@@ -136,8 +136,34 @@ async function init() {
 }
 
 $('search-btn').addEventListener('click', load);
-$('export-btn').addEventListener('click', () => {
-  window.location.href = `/api/sims/export?${queryString()}`;
+$('export-btn').addEventListener('click', async () => {
+  showMsg('');
+  $('export-btn').disabled = true;
+  try {
+    const res = await fetch(`/api/sims/export?${queryString()}`);
+    if (res.status === 401) {
+      window.location.href = '/login';
+      return;
+    }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Không xuất được file Excel');
+    }
+    const blob = await res.blob();
+    const cd = res.headers.get('Content-Disposition') || '';
+    const m = cd.match(/filename="([^"]+)"/);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = m ? m[1] : 'danh-sach-sim.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  } catch (err) {
+    showMsg(err.message);
+  } finally {
+    $('export-btn').disabled = false;
+  }
 });
 $('prev-btn').addEventListener('click', () => { page -= 1; render(); });
 $('next-btn').addEventListener('click', () => { page += 1; render(); });

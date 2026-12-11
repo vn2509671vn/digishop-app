@@ -85,6 +85,15 @@ Nâng cấp từ 1.0: đẩy code mới lên GitHub, Render tự deploy lại.
 | `KEEP_ALIVE` | Không | `1` bật tự ping giữ thức (mặc định bật khi có `RENDER_EXTERNAL_URL`), `0` tắt |
 | `KEEP_ALIVE_FROM_HOUR` / `KEEP_ALIVE_TO_HOUR` | Không | Khung giờ ping theo giờ VN, mặc định 7 và 22 |
 
+## Cập nhật 1.1.1
+
+- Sửa lỗi hiện nguyên văn "Your request was made with invalid
+  credentials." khi token DigiShop hết hạn: DigiShop trả HTTP 200 kèm
+  `statusCode: 401`, `errorName: "Unauthorized"`; website nay nhận
+  diện đúng dạng này, hủy session và đưa về màn hình đăng nhập kèm
+  thông báo tiếng Việt. Trang danh sách cũng kiểm chứng token ngay
+  khi mở trang, và nút Export Excel xử lý đúng trường hợp hết phiên.
+
 ## Ghi chú kỹ thuật
 
 - Phân loại SIM: `date_active` khác rỗng = đã đăng ký; có

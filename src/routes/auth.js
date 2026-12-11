@@ -36,7 +36,12 @@ async function finishLogin(req, token, username) {
   req.session.token = token;
   req.session.username = username;
   req.session.pendingOtpId = null;
-  const detail = await dg.getDetail(token);
+  let detail = null;
+  try {
+    detail = await dg.getDetail(token);
+  } catch {
+    detail = null; // lấy tên hiển thị thất bại không chặn đăng nhập
+  }
   const name = detail &&
     (detail.fullname || detail.full_name || detail.name || '');
   req.session.displayName = name || username;
@@ -123,8 +128,27 @@ router.post('/logout', requireAuthApi, async (req, res) => {
   });
 });
 
-router.get('/me', requireAuthApi, (req, res) => {
-  res.json({
+router.get('/me', requireAuthApi, async (req, res) => {
+  // Kiểm chứng token DigiShop còn sống: token hết hạn thì hủy session
+  // và trả 401 để frontend đưa về màn hình đăng nhập ngay khi mở trang.
+  try {
+    const detail = await dg.getDetail(req.session.token);
+    if (detail) {
+      const name = detail.fullname || detail.full_name || detail.name;
+      if (name) req.session.displayName = name;
+    }
+  } catch (err) {
+    if (err && err.status === 401) {
+      return req.session.destroy(() => {
+        res.clearCookie('dsid');
+        res.status(401).json({
+          error: 'Phiên đăng nhập DigiShop đã hết hạn, ' +
+            'vui lòng đăng nhập lại',
+        });
+      });
+    }
+  }
+  return res.json({
     ok: true,
     username: req.session.username,
     displayName: req.session.displayName || req.session.username,
